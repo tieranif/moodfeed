@@ -29,18 +29,56 @@ pip install -r requirements.txt  # or pip install fastapi uvicorn sqlalchemy psy
 DATABASE_URL=postgresql://localhost/moodfeed
 ```
 
-4. Create tables (first run only):
+4. Configure sessions:
 
-Start the server once; `Base.metadata.create_all(bind=engine)` is enabled in `backend/main.py` for the initial run.
+Add a stable signing secret to `backend/.env`; without it, sessions are invalidated
+when the backend restarts.
 
-5. Run server:
+Generate a value with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`
+and set `MOODFEED_SESSION_SECRET` to the output.
+
+In production, also set `MOODFEED_COOKIE_SECURE=true` and serve the frontend and API
+over HTTPS. Set `MOODFEED_FRONTEND_ORIGINS` to the frontend's exact HTTPS origin,
+and set `VITE_API_BASE_URL` in the frontend build environment to the API's HTTPS URL.
+
+5. Create/update tables:
+
+The backend creates new tables and applies the small additive schema updates when it
+starts. Existing unassigned check-ins are not attached to any new account.
+
+6. Run server:
 
 ```bash
 cd backend
-/path/to/.venv/bin/python -m uvicorn main:app --reload
+/path/to/.venv/bin/python -m uvicorn main:app --reload --port 8001
 # Open http://127.0.0.1:8001/docs
 ```
 
-6. Publish
+7. Run the frontend in a second terminal:
+
+```bash
+cd frontend
+npm install  # only needed the first time
+npm run dev
+# Open http://localhost:5173; camera permission is requested when you open Mood check-in
+```
+
+Keep the backend running on port `8001`; the frontend sends webcam captures to `http://127.0.0.1:8001/detect`.
+
+8. Publish
 
 Use VS Code Source Control → Publish to GitHub (OAuth flow) to create the remote without a personal token.
+
+## Frontend
+
+MoodFeed supports account registration and sign-in, a responsive For you/Following
+feed, thread creation and deletion, replies, likes, bookmarks, profile editing,
+follows, search, and account notifications. Social data is stored in PostgreSQL.
+Passwords are stored as salted PBKDF2 hashes; browser sessions use HttpOnly cookies.
+
+Open **Expression check-in** to request camera access, capture an expression, and
+optionally save the expression label, confidence, and a private note. The image is
+sent to the local detector and is not stored. Check-ins are private to the account;
+a user may explicitly attach an expression label (not their note) to a reply.
+**Expression history** shows personal monthly counts and an annual recap. These
+summarize the detector's expression estimates, not the user's actual feelings.
