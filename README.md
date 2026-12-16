@@ -69,6 +69,16 @@ Keep the backend running on port `8001`; the frontend sends webcam captures to `
 
 Use VS Code Source Control → Publish to GitHub (OAuth flow) to create the remote without a personal token.
 
+## Free portfolio demo
+
+The repository includes a Render Blueprint for the frontend, API, and PostgreSQL database. To create a live demo:
+
+1. Push the repository to GitHub.
+2. In Render, choose **New → Blueprint**, connect this repository, and apply the `render.yaml` configuration.
+3. Use the generated `moodfeed-frontend` URL in your portfolio.
+
+Render's free API service can sleep when idle, its free PostgreSQL database expires after 30 days, and uploaded avatars are not persistent. The free API's 512 MB of memory may also be insufficient for the TensorFlow expression detector. This is suitable for a temporary draft, not a production launch.
+
 ## Frontend
 
 MoodFeed supports account registration and sign-in, a responsive For you/Following

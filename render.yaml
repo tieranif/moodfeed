@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: moodfeed-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.6
+      - key: DATABASE_URL
+        fromDatabase:
+          name: moodfeed-db
+          property: connectionString
+      - key: MOODFEED_SESSION_SECRET
+        generateValue: true
+      - key: MOODFEED_COOKIE_SECURE
+        value: "true"
+      - key: MOODFEED_FRONTEND_ORIGINS
+        value: "https://${{ moodfeed-frontend.host }}"
+  - type: web
+    name: moodfeed-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: "https://${{ moodfeed-api.host }}"
+
+databases:
+  - name: moodfeed-db
+    plan: free
+    databaseName: moodfeed
+    user: moodfeed
